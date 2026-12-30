@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ダーツおみくじ</title>
+<style>
+    body {
+        background: #222;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        color: white;
+        font-family: sans-serif;
+    }
+
+    /* 黒い部分（ボード）を固定サイズにする */
+    #board {
+        width: 300px;
+        height: 300px;
+        background: black;
+        border-radius: 50%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ダーツの針 */
+    #dart {
+        width: 4px;
+        height: 140px;
+        background: red;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-origin: bottom center;
+        transform: translate(-50%, -100%) rotate(0deg);
+    }
+
+    /* ポップアップ（モーダル） */
+    #popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #popup-content {
+        background: white;
+        color: black;
+        padding: 20px 30px;
+        border-radius: 10px;
+        font-size: 24px;
+        text-align: center;
+    }
+
+    #close-btn {
+        margin-top: 15px;
+        padding: 8px 20px;
+        background: #333;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div id="board">
+    <div id="dart"></div>
+</div>
+
+<!-- ポップアップ -->
+<div id="popup">
+    <div id="popup-content">
+        <div id="result-text"></div>
+        <button id="close-btn">閉じる</button>
+    </div>
+</div>
+
+<script>
+    const dart = document.getElementById("dart");
+    const popup = document.getElementById("popup");
+    const resultText = document.getElementById("result-text");
+    const closeBtn = document.getElementById("close-btn");
+
+    // 結果の種類
+    const results = ["大吉", "中吉", "小吉", "吉", "末吉", "凶"];
+
+    // 自然な止まり方をするランダム角度
+    function getNaturalAngle() {
+        const base = Math.floor(Math.random() * 360);
+        const wobble = (Math.random() - 0.5) * 20; // ±10度の揺れ
+        return base + wobble;
+    }
+
+    // ダーツを回す
+    function throwDart() {
+        const angle = getNaturalAngle();
+
+        dart.style.transition = "transform 1.8s cubic-bezier(0.25, 1, 0.5, 1)";
+        dart.style.transform = `translate(-50%, -100%) rotate(${angle + 720}deg)`; // 2回転＋自然な角度
+
+        setTimeout(() => {
+            const index = Math.floor((angle % 360) / (360 / results.length));
+            const result = results[index];
+
+            resultText.textContent = result;
+            popup.style.display = "flex";
+        }, 1900);
+    }
+
+    // クリックでダーツを投げる
+    document.getElementById("board").addEventListener("click", throwDart);
+
+    // ポップアップを閉じる
+    closeBtn.addEventListener("click", () => {
+        popup.style.display = "none";
+    });
+</script>
+
+</body>
+</html>
